@@ -52,13 +52,17 @@
 
     /* Transições sutis e elegantes */
     .fade-slide-enter {
-      animation: fadeSlideIn 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+      animation: fadeSlideIn 0.42s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    .fade-slide-exit {
+      animation: fadeSlideOut 0.22s cubic-bezier(0.16, 1, 0.3, 1) forwards;
     }
 
     @keyframes fadeSlideIn {
       from {
         opacity: 0;
-        transform: translateY(10px);
+        transform: translateY(14px);
       }
       to {
         opacity: 1;
@@ -66,14 +70,26 @@
       }
     }
 
+    @keyframes fadeSlideOut {
+      from {
+        opacity: 1;
+        transform: translateY(0);
+      }
+      to {
+        opacity: 0;
+        transform: translateY(-8px);
+      }
+    }
+
     /* Estilo dos cards de opção */
     .option-card {
-      transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+      transition: all 0.22s cubic-bezier(0.16, 1, 0.3, 1);
     }
 
     .option-card:hover:not(.selected) {
       background-color: #FAFAFA;
       border-color: #B0B0B0;
+      transform: translateY(-1px);
     }
 
     .option-card.selected {
@@ -86,6 +102,15 @@
       background-color: #FFFFFF;
       color: #111111;
       border-color: #FFFFFF;
+    }
+
+    /* Cards informativos com hover suave */
+    .info-card {
+      transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.25s ease;
+    }
+
+    .info-card:hover {
+      transform: translateY(-2px);
     }
 
     /* Custom scrollbar minimalista */
@@ -102,32 +127,65 @@
     ::-webkit-scrollbar-thumb:hover {
       background: #777777;
     }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    /* Mini barrinha inferior nos links da navbar (hover + ativo) */
+    .nav-item {
+      position: relative;
+      padding-bottom: 6px;
+    }
+
+    .nav-item::after {
+      content: '';
+      position: absolute;
+      left: 0;
+      bottom: 0;
+      width: 100%;
+      height: 2.5px;
+      border-radius: 2px;
+      background-color: #111111;
+      transform: scaleX(0);
+      transform-origin: left;
+      transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .nav-item:hover::after,
+    .nav-item.active::after {
+      transform: scaleX(1);
+    }
+
+    .nav-item.active {
+      color: #111111;
+    }
   </style>
 </head>
-<body class="min-h-screen flex flex-col justify-between selection:bg-[#111111] selection:text-white">
+<body class="min-h-screen flex flex-col justify-between overflow-x-hidden selection:bg-[#111111] selection:text-white">
 
   <!-- =====================================================================
-       CABEÇALHO MINIMALISTA
+       CABEÇALHO MINIMALISTA RESPONSIVO
   ====================================================================== -->
   <header class="w-full border-b border-[#E5E5E5] bg-white/95 backdrop-blur-sm sticky top-0 z-30">
-    <div class="max-w-5xl mx-auto px-5 sm:px-8 h-16 sm:h-20 flex items-center justify-between">
+    <div class="max-w-5xl mx-auto px-4 sm:px-8 h-16 sm:h-20 flex items-center justify-between gap-2">
       <!-- Logotipo Tipográfico e Emblema Astravon Capital -->
-      <div class="flex items-center gap-3.5 sm:gap-4">
+      <div class="flex items-center gap-2.5 sm:gap-4 min-w-0">
         <button 
-          onclick="App.navigateTo('landing')" 
-          class="text-left focus:outline-none group flex items-center gap-2.5"
+          onclick="App.switchTab('seu-perfil')" 
+          class="text-left focus:outline-none group flex items-center gap-2 sm:gap-2.5 shrink-0"
           aria-label="Voltar para a página inicial do Invest Profile"
         >
-          <span class="w-2.5 h-2.5 bg-[#111111] inline-block rounded-[2px] transition-transform duration-300 group-hover:rotate-45"></span>
-          <span class="font-semibold tracking-[0.14em] text-sm sm:text-base text-[#111111] uppercase">
+          <span class="w-2 h-2 sm:w-2.5 sm:h-2.5 bg-[#111111] inline-block rounded-[2px] transition-transform duration-300 group-hover:rotate-45"></span>
+          <span class="font-semibold tracking-[0.12em] sm:tracking-[0.14em] text-xs sm:text-base text-[#111111] uppercase whitespace-nowrap">
             INVEST PROFILE
           </span>
         </button>
 
-        <span class="h-5 w-[1px] bg-[#E5E5E5]" aria-hidden="true"></span>
+        <span class="hidden xs:inline-block sm:inline-block h-5 w-[1px] bg-[#E5E5E5] shrink-0" aria-hidden="true"></span>
 
         <!-- Logo Astravon Capital (Versão Monocromática para Fundo Claro) -->
-        <div class="flex items-center gap-2 select-none" title="Astravon Capital">
+        <div class="hidden sm:flex items-center gap-2 select-none shrink-0" title="Astravon Capital">
           <svg class="w-7 h-7 sm:w-8 sm:h-8 text-[#111111]" viewBox="0 0 120 95" fill="currentColor" aria-hidden="true">
             <!-- Crina superior -->
             <path d="M76 12C64 9 52 13 42 20C36 24 31 24 27 22C31 27 38 29 46 26C54 23 63 19 73 20L76 12Z"/>
@@ -149,92 +207,272 @@
         </div>
       </div>
 
-      <!-- Navegação Minimalista -->
-      <nav class="flex items-center gap-6">
+      <!-- Navegação Minimalista (Desktop e Tablet) -->
+      <nav class="hidden md:flex items-center gap-6">
+        <button 
+          id="nav-seu-perfil"
+          onclick="App.switchTab('seu-perfil')" 
+          class="nav-item active text-sm text-[#777777] hover:text-[#111111] transition-colors font-medium"
+        >
+          Seu Perfil
+        </button>
+        <button 
+          id="nav-solucoes"
+          onclick="App.switchTab('solucoes')" 
+          class="nav-item text-sm text-[#777777] hover:text-[#111111] transition-colors font-medium"
+        >
+          Soluções
+        </button>
+        <button 
+          id="nav-insights"
+          onclick="App.switchTab('insights')" 
+          class="nav-item text-sm text-[#777777] hover:text-[#111111] transition-colors font-medium"
+        >
+          Insights
+        </button>
         <button 
           onclick="App.toggleAboutModal(true)" 
-          class="text-xs sm:text-sm text-[#777777] hover:text-[#111111] transition-colors font-medium"
+          class="nav-item text-sm text-[#777777] hover:text-[#111111] transition-colors font-medium"
         >
           Sobre o teste
         </button>
         <button 
           id="header-cta"
           onclick="App.startQuiz()" 
-          class="hidden sm:inline-flex items-center gap-1.5 text-xs font-medium px-4 py-2 rounded-md border border-[#E5E5E5] text-[#111111] hover:border-[#111111] transition-colors"
+          class="inline-flex items-center gap-1.5 text-xs font-medium px-4 py-2 rounded-md border border-[#E5E5E5] text-[#111111] hover:border-[#111111] transition-colors"
         >
           Iniciar avaliação
         </button>
       </nav>
+
+      <!-- Controles Mobile (Abas rápidas + Menu) -->
+      <div class="flex md:hidden items-center gap-3">
+        <button 
+          id="mobile-nav-seu-perfil"
+          onclick="App.switchTab('seu-perfil')" 
+          class="nav-item active text-xs text-[#777777] hover:text-[#111111] transition-colors font-medium"
+        >
+          Seu Perfil
+        </button>
+        <button 
+          id="mobile-nav-solucoes"
+          onclick="App.switchTab('solucoes')" 
+          class="nav-item text-xs text-[#777777] hover:text-[#111111] transition-colors font-medium"
+        >
+          Soluções
+        </button>
+        <button 
+          id="mobile-nav-insights"
+          onclick="App.switchTab('insights')" 
+          class="nav-item text-xs text-[#777777] hover:text-[#111111] transition-colors font-medium"
+        >
+          Insights
+        </button>
+        <button 
+          onclick="App.toggleAboutModal(true)" 
+          class="p-2 text-[#777777] hover:text-[#111111] rounded-md transition-colors"
+          aria-label="Sobre o teste"
+        >
+          <i data-lucide="info" class="w-4 h-4"></i>
+        </button>
+      </div>
     </div>
   </header>
 
   <!-- =====================================================================
-       CONTEÚDO PRINCIPAL (VIEWS DINÂMICAS)
+       CONTEÚDO PRINCIPAL (VIEWS DINÂMICAS COM TRANSIÇÃO SUAVE)
   ====================================================================== -->
   <main class="flex-grow flex flex-col justify-center">
     
     <!-- -------------------------------------------------------------------
-         ETAPA 1: PÁGINA INICIAL (LANDING PAGE)
+         ETAPA 1: PÁGINA INICIAL (ABAS EXCLUSIVAS: SEU PERFIL, SOLUÇÕES, INSIGHTS)
     -------------------------------------------------------------------- -->
-    <section id="view-landing" class="w-full max-w-4xl mx-auto px-5 sm:px-8 py-16 sm:py-24 fade-slide-enter">
-      <div class="max-w-2xl">
-        <p class="text-xs font-medium tracking-[0.16em] uppercase text-[#777777] mb-5">
-          AVALIAÇÃO COMPORTAMENTAL E FINANCEIRA
-        </p>
+    <div id="view-landing" class="w-full fade-slide-enter">
+      <!-- SEÇÃO: SEU PERFIL -->
+      <section id="section-seu-perfil" class="w-full max-w-5xl mx-auto px-5 sm:px-8 py-12 sm:py-20 lg:py-24 fade-slide-enter">
+        <div class="max-w-2xl">
+          <p class="text-[11px] sm:text-xs font-medium tracking-[0.16em] uppercase text-[#777777] mb-4 sm:mb-5">
+            AVALIAÇÃO COMPORTAMENTAL E FINANCEIRA
+          </p>
 
-        <h1 class="text-4xl sm:text-5xl md:text-6xl font-semibold tracking-[-0.03em] leading-[1.08] text-[#111111] mb-6">
-          Descubra seu perfil de investidor.
-        </h1>
+          <h1 class="text-3xl sm:text-5xl md:text-6xl font-semibold tracking-[-0.03em] leading-[1.1] text-[#111111] mb-5 sm:mb-6">
+            Descubra seu perfil de investidor.
+          </h1>
 
-        <p class="text-base sm:text-lg text-[#777777] leading-relaxed font-normal mb-10 max-w-xl">
-          Entenda sua relação com dinheiro, riscos e oportunidades através de uma avaliação simples e rápida.
-        </p>
+          <p class="text-sm sm:text-lg text-[#777777] leading-relaxed font-normal mb-8 sm:mb-10 max-w-xl">
+            Entenda sua relação com dinheiro, riscos e oportunidades através de uma avaliação simples e rápida.
+          </p>
 
-        <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-4 mb-16">
+          <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 sm:gap-4 mb-12 sm:mb-16">
+            <button 
+              onclick="App.startQuiz()" 
+              class="inline-flex items-center justify-center gap-3 bg-[#111111] text-white font-medium text-sm sm:text-base px-7 sm:px-8 py-3.5 sm:py-4 rounded-lg hover:bg-[#2A2A2A] active:scale-[0.99] transition-all"
+            >
+              <span>Descobrir meu perfil</span>
+              <i data-lucide="arrow-right" class="w-4 h-4"></i>
+            </button>
+
+            <button 
+              onclick="App.toggleAboutModal(true)" 
+              class="inline-flex items-center justify-center gap-2 bg-white text-[#111111] border border-[#E5E5E5] font-medium text-sm sm:text-base px-6 py-3.5 sm:py-4 rounded-lg hover:border-[#111111] transition-colors"
+            >
+              <span>Como funciona</span>
+            </button>
+          </div>
+
+          <!-- Informações complementares em linha minimalista -->
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-5 sm:gap-6 pt-7 sm:pt-8 border-t border-[#E5E5E5]">
+            <div class="flex items-start gap-3">
+              <i data-lucide="check-circle-2" class="w-4 h-4 text-[#111111] mt-0.5 shrink-0"></i>
+              <div>
+                <p class="text-sm font-medium text-[#111111]">Questionário gratuito</p>
+                <p class="text-xs text-[#777777] mt-0.5">Acesso aberto e imediato</p>
+              </div>
+            </div>
+
+            <div class="flex items-start gap-3">
+              <i data-lucide="clock" class="w-4 h-4 text-[#111111] mt-0.5 shrink-0"></i>
+              <div>
+                <p class="text-sm font-medium text-[#111111]">Aproximadamente 3 min</p>
+                <p class="text-xs text-[#777777] mt-0.5">12 perguntas objetivas</p>
+              </div>
+            </div>
+
+            <div class="flex items-start gap-3">
+              <i data-lucide="sliders-horizontal" class="w-4 h-4 text-[#111111] mt-0.5 shrink-0"></i>
+              <div>
+                <p class="text-sm font-medium text-[#111111]">Resultado personalizado</p>
+                <p class="text-xs text-[#777777] mt-0.5">Análise clara do seu perfil</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SEÇÃO: SOLUÇÕES -->
+      <section id="section-solucoes" class="hidden w-full max-w-5xl mx-auto px-5 sm:px-8 py-12 sm:py-20 lg:py-24 fade-slide-enter">
+        <div class="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-10">
+          <div class="max-w-2xl">
+            <p class="text-[11px] font-semibold tracking-[0.16em] uppercase text-[#777777] mb-3">
+              ESTRATÉGIA E ALOCAÇÃO
+            </p>
+            <h2 class="text-3xl sm:text-4xl md:text-5xl font-semibold tracking-[-0.03em] leading-[1.12] text-[#111111] mb-4">
+              Soluções alinhadas ao seu momento.
+            </h2>
+            <p class="text-sm sm:text-base text-[#777777] leading-relaxed">
+              Estruturas de planejamento financeiro e organização patrimonial desenhadas para respeitar o seu horizonte de tempo e tolerância a riscos.
+            </p>
+          </div>
+
           <button 
             onclick="App.startQuiz()" 
-            class="inline-flex items-center justify-center gap-3 bg-[#111111] text-white font-medium text-sm sm:text-base px-8 py-4 rounded-lg hover:bg-[#2A2A2A] active:scale-[0.99] transition-all"
+            class="w-full sm:w-auto self-start md:self-end inline-flex items-center justify-center gap-2 bg-[#111111] text-white text-xs sm:text-sm font-medium px-6 py-3.5 rounded-lg hover:bg-[#2A2A2A] transition-colors shrink-0"
           >
             <span>Descobrir meu perfil</span>
             <i data-lucide="arrow-right" class="w-4 h-4"></i>
           </button>
-
-          <button 
-            onclick="App.toggleAboutModal(true)" 
-            class="inline-flex items-center justify-center gap-2 bg-white text-[#111111] border border-[#E5E5E5] font-medium text-sm sm:text-base px-6 py-4 rounded-lg hover:border-[#111111] transition-colors"
-          >
-            <span>Como funciona</span>
-          </button>
         </div>
 
-        <!-- Informações complementares em linha minimalista -->
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-6 pt-8 border-t border-[#E5E5E5]">
-          <div class="flex items-start gap-3">
-            <i data-lucide="check-circle-2" class="w-4 h-4 text-[#111111] mt-0.5 shrink-0"></i>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+          <div class="info-card bg-[#F4F4F4] rounded-xl p-6 sm:p-7 flex flex-col justify-between">
             <div>
-              <p class="text-sm font-medium text-[#111111]">Questionário gratuito</p>
-              <p class="text-xs text-[#777777] mt-0.5">Acesso aberto e imediato</p>
+              <p class="text-[11px] font-semibold tracking-[0.14em] uppercase text-[#777777] mb-3">
+                PRESERVAÇÃO
+              </p>
+              <h3 class="text-lg sm:text-xl font-semibold text-[#111111] leading-snug mb-3">
+                Reserva e liquidez estruturada
+              </h3>
+              <p class="text-sm text-[#777777] leading-relaxed">
+                Organização de capital de curto prazo com foco em previsibilidade, segurança e disponibilidade imediata para objetivos definidos.
+              </p>
             </div>
           </div>
 
-          <div class="flex items-start gap-3">
-            <i data-lucide="clock" class="w-4 h-4 text-[#111111] mt-0.5 shrink-0"></i>
+          <div class="info-card bg-[#F4F4F4] rounded-xl p-6 sm:p-7 flex flex-col justify-between">
             <div>
-              <p class="text-sm font-medium text-[#111111]">Aproximadamente 3 min</p>
-              <p class="text-xs text-[#777777] mt-0.5">12 perguntas objetivas</p>
+              <p class="text-[11px] font-semibold tracking-[0.14em] uppercase text-[#777777] mb-3">
+                EQUILÍBRIO
+              </p>
+              <h3 class="text-lg sm:text-xl font-semibold text-[#111111] leading-snug mb-3">
+                Construção e proteção patrimonial
+              </h3>
+              <p class="text-sm text-[#777777] leading-relaxed">
+                Combinação criteriosa entre estabilidade e crescimento real acima da inflação para metas de médio e longo prazo.
+              </p>
             </div>
           </div>
 
-          <div class="flex items-start gap-3">
-            <i data-lucide="sliders-horizontal" class="w-4 h-4 text-[#111111] mt-0.5 shrink-0"></i>
+          <div class="info-card bg-[#F4F4F4] rounded-xl p-6 sm:p-7 flex flex-col justify-between">
             <div>
-              <p class="text-sm font-medium text-[#111111]">Resultado personalizado</p>
-              <p class="text-xs text-[#777777] mt-0.5">Análise clara do seu perfil</p>
+              <p class="text-[11px] font-semibold tracking-[0.14em] uppercase text-[#777777] mb-3">
+                ACOMPANHAMENTO
+              </p>
+              <h3 class="text-lg sm:text-xl font-semibold text-[#111111] leading-snug mb-3">
+                Diagnóstico individualizado
+              </h3>
+              <p class="text-sm text-[#777777] leading-relaxed">
+                Conversa dedicada com especialistas da Astravon Capital para traduzir seu perfil comportamental em decisões claras.
+              </p>
             </div>
           </div>
         </div>
-      </div>
-    </section>
+      </section>
+
+      <!-- SEÇÃO: INSIGHTS -->
+      <section id="section-insights" class="hidden w-full max-w-5xl mx-auto px-5 sm:px-8 py-12 sm:py-20 lg:py-24 fade-slide-enter">
+        <div class="mb-10">
+          <div class="max-w-2xl">
+            <p class="text-[11px] font-semibold tracking-[0.16em] uppercase text-[#777777] mb-3">
+              CONTEÚDO E CONTEXTO
+            </p>
+            <h2 class="text-3xl sm:text-4xl md:text-5xl font-semibold tracking-[-0.03em] leading-[1.12] text-[#111111] mb-4">
+              Informação para entender o cenário.
+            </h2>
+            <p class="text-sm sm:text-base text-[#777777] leading-relaxed">
+              Uma futura central de conteúdos explicativos sobre economia, mercado e conceitos financeiros. Os materiais serão publicados com fontes e data de referência.
+            </p>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+          <article class="info-card bg-[#F4F4F4] rounded-xl p-6 sm:p-7">
+            <p class="text-[11px] font-semibold tracking-[0.14em] uppercase text-[#777777] mb-3">
+              MERCADO
+            </p>
+            <h3 class="text-lg sm:text-xl font-semibold text-[#111111] leading-snug mb-2.5">
+              Como interpretar indicadores econômicos
+            </h3>
+            <p class="text-sm text-[#777777] leading-relaxed">
+              Entenda o papel de juros, inflação e atividade econômica.
+            </p>
+          </article>
+
+          <article class="info-card bg-[#F4F4F4] rounded-xl p-6 sm:p-7">
+            <p class="text-[11px] font-semibold tracking-[0.14em] uppercase text-[#777777] mb-3">
+              PLANEJAMENTO
+            </p>
+            <h3 class="text-lg sm:text-xl font-semibold text-[#111111] leading-snug mb-2.5">
+              Objetivos e horizonte de investimento
+            </h3>
+            <p class="text-sm text-[#777777] leading-relaxed">
+              Por que o prazo importa ao organizar decisões financeiras.
+            </p>
+          </article>
+
+          <article class="info-card bg-[#F4F4F4] rounded-xl p-6 sm:p-7">
+            <p class="text-[11px] font-semibold tracking-[0.14em] uppercase text-[#777777] mb-3">
+              RISCO
+            </p>
+            <h3 class="text-lg sm:text-xl font-semibold text-[#111111] leading-snug mb-2.5">
+              Risco e volatilidade não são a mesma coisa
+            </h3>
+            <p class="text-sm text-[#777777] leading-relaxed">
+              Conceitos básicos para ler oscilações com mais contexto.
+            </p>
+          </article>
+        </div>
+      </section>
+    </div>
 
     <!-- -------------------------------------------------------------------
          ETAPA 2: QUESTIONÁRIO INTERATIVO
@@ -274,11 +512,11 @@
       </p>
 
       <!-- Navegação do Questionário -->
-      <div class="mt-10 pt-6 border-t border-[#E5E5E5] flex items-center justify-between gap-4">
+      <div class="mt-8 sm:mt-10 pt-6 border-t border-[#E5E5E5] flex items-center justify-between gap-3 sm:gap-4">
         <button 
           id="btn-prev"
           onclick="App.prevQuestion()" 
-          class="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-lg border border-[#E5E5E5] text-sm font-medium text-[#111111] hover:border-[#111111] disabled:opacity-35 disabled:pointer-events-none transition-colors"
+          class="inline-flex items-center justify-center gap-2 px-4 sm:px-5 py-3 rounded-lg border border-[#E5E5E5] text-sm font-medium text-[#111111] hover:border-[#111111] disabled:opacity-35 disabled:pointer-events-none transition-colors"
         >
           <i data-lucide="arrow-left" class="w-4 h-4"></i>
           <span>Voltar</span>
@@ -287,7 +525,7 @@
         <button 
           id="btn-next"
           onclick="App.nextQuestion()" 
-          class="inline-flex items-center justify-center gap-2 bg-[#111111] text-white px-7 py-3 rounded-lg text-sm font-medium hover:bg-[#2A2A2A] disabled:opacity-35 transition-all"
+          class="inline-flex items-center justify-center gap-2 bg-[#111111] text-white px-6 sm:px-7 py-3 rounded-lg text-sm font-medium hover:bg-[#2A2A2A] disabled:opacity-35 transition-all"
         >
           <span id="btn-next-label">Próxima</span>
           <i data-lucide="arrow-right" class="w-4 h-4"></i>
@@ -298,7 +536,7 @@
     <!-- -------------------------------------------------------------------
          ETAPA 4: PÁGINA DE RESULTADO
     -------------------------------------------------------------------- -->
-    <section id="view-result" class="hidden w-full max-w-4xl mx-auto px-5 sm:px-8 py-12 sm:py-16 fade-slide-enter">
+    <section id="view-result" class="hidden w-full max-w-4xl mx-auto px-5 sm:px-8 py-10 sm:py-16 fade-slide-enter">
       <!-- Cabeçalho do Resultado -->
       <div class="border-b border-[#E5E5E5] pb-8 mb-10">
         <div class="inline-flex items-center gap-2 px-3 py-1 rounded-md bg-[#F4F4F4] border border-[#E5E5E5] mb-5">
@@ -403,10 +641,10 @@
   <!-- =====================================================================
        RODAPÉ MINIMALISTA
   ====================================================================== -->
-  <footer class="w-full border-t border-[#E5E5E5] py-8 bg-white">
-    <div class="max-w-5xl mx-auto px-5 sm:px-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-[#777777]">
-      <div class="flex items-center gap-3">
-        <svg class="w-6 h-6 text-[#111111]" viewBox="0 0 120 95" fill="currentColor" aria-hidden="true">
+  <footer class="w-full border-t border-[#E5E5E5] py-7 sm:py-8 bg-white">
+    <div class="max-w-5xl mx-auto px-5 sm:px-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-[#777777] text-center sm:text-left">
+      <div class="flex items-center justify-center sm:justify-start gap-3">
+        <svg class="w-6 h-6 text-[#111111] shrink-0" viewBox="0 0 120 95" fill="currentColor" aria-hidden="true">
           <path d="M76 12C64 9 52 13 42 20C36 24 31 24 27 22C31 27 38 29 46 26C54 23 63 19 73 20L76 12Z"/>
           <path d="M68 25C55 24 43 29 33 36C27 40 22 40 18 38C23 44 31 45 40 41C48 37 57 32 66 32L68 25Z"/>
           <path d="M60 38C47 39 35 45 25 53C19 58 14 64 11 71C19 63 30 59 42 61C54 63 66 70 76 80C71 68 62 59 50 55C40 52 32 53 26 56C35 49 47 45 59 44L60 38Z"/>
@@ -428,7 +666,7 @@
     aria-modal="true"
     aria-labelledby="modal-about-title"
   >
-    <div class="bg-white border border-[#E5E5E5] rounded-xl max-w-lg w-full p-6 sm:p-8 fade-slide-enter">
+    <div class="bg-white border border-[#E5E5E5] rounded-xl max-w-lg w-full p-6 sm:p-8 fade-slide-enter max-h-[90vh] overflow-y-auto">
       <div class="flex items-center justify-between pb-4 border-b border-[#E5E5E5] mb-5">
         <h3 id="modal-about-title" class="text-lg font-semibold text-[#111111]">
           Sobre o Invest Profile
@@ -776,6 +1014,7 @@
     const App = {
       state: {
         currentView: 'landing', // 'landing' | 'quiz' | 'result'
+        activeTab: 'seu-perfil', // 'seu-perfil' | 'solucoes' | 'insights'
         currentQuestionIndex: 0,
         answers: {}, // { [questionId]: score }
         identifiedProfile: null
@@ -793,34 +1032,126 @@
         });
       },
 
-      navigateTo(viewName) {
+      setActiveNav(sectionKey) {
+        ['seu-perfil', 'solucoes', 'insights'].forEach((key) => {
+          const desktopBtn = document.getElementById(`nav-${key}`);
+          const mobileBtn = document.getElementById(`mobile-nav-${key}`);
+          [desktopBtn, mobileBtn].forEach((btn) => {
+            if (!btn) return;
+            if (key === sectionKey) {
+              btn.classList.add('active');
+            } else {
+              btn.classList.remove('active');
+            }
+          });
+        });
+      },
+
+      switchTab(sectionKey) {
+        const previousTab = this.state.activeTab;
+        this.state.activeTab = sectionKey;
+
+        if (this.state.currentView !== 'landing') {
+          this.navigateTo('landing', false);
+        }
+
+        const currentSectionEl = document.getElementById(`section-${previousTab}`);
+        const targetSectionEl = document.getElementById(`section-${sectionKey}`);
+
+        if (currentSectionEl && targetSectionEl && previousTab !== sectionKey && !currentSectionEl.classList.contains('hidden')) {
+          currentSectionEl.classList.remove('fade-slide-enter');
+          currentSectionEl.classList.add('fade-slide-exit');
+
+          setTimeout(() => {
+            ['seu-perfil', 'solucoes', 'insights'].forEach((key) => {
+              const sectionEl = document.getElementById(`section-${key}`);
+              if (!sectionEl) return;
+              sectionEl.classList.remove('fade-slide-exit');
+              if (key === sectionKey) {
+                sectionEl.classList.remove('hidden');
+                sectionEl.classList.remove('fade-slide-enter');
+                void sectionEl.offsetWidth;
+                sectionEl.classList.add('fade-slide-enter');
+              } else {
+                sectionEl.classList.add('hidden');
+              }
+            });
+            lucide.createIcons();
+          }, 180);
+        } else {
+          ['seu-perfil', 'solucoes', 'insights'].forEach((key) => {
+            const sectionEl = document.getElementById(`section-${key}`);
+            if (!sectionEl) return;
+            sectionEl.classList.remove('fade-slide-exit');
+            if (key === sectionKey) {
+              sectionEl.classList.remove('hidden');
+              sectionEl.classList.remove('fade-slide-enter');
+              void sectionEl.offsetWidth;
+              sectionEl.classList.add('fade-slide-enter');
+            } else {
+              sectionEl.classList.add('hidden');
+            }
+          });
+          lucide.createIcons();
+        }
+
+        this.setActiveNav(sectionKey);
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      },
+
+      navigateTo(viewName, shouldScrollTop = true) {
+        const previousView = this.state.currentView;
         this.state.currentView = viewName;
 
         const views = ['landing', 'quiz', 'result'];
-        views.forEach((v) => {
-          const el = document.getElementById(`view-${v}`);
-          if (v === viewName) {
-            el.classList.remove('hidden');
-            // Reinicia animação suave
-            el.classList.remove('fade-slide-enter');
-            void el.offsetWidth;
-            el.classList.add('fade-slide-enter');
-          } else {
-            el.classList.add('hidden');
-          }
-        });
+        const currentViewEl = document.getElementById(`view-${previousView}`);
+        const targetViewEl = document.getElementById(`view-${viewName}`);
 
-        // Ajusta CTA do cabeçalho conforme a tela
-        const headerCta = document.getElementById('header-cta');
-        if (viewName === 'landing') {
-          headerCta.classList.remove('sm:hidden');
-          headerCta.classList.add('sm:inline-flex');
+        const showTargetView = () => {
+          views.forEach((v) => {
+            const el = document.getElementById(`view-${v}`);
+            el.classList.remove('fade-slide-exit');
+            if (v === viewName) {
+              el.classList.remove('hidden');
+              el.classList.remove('fade-slide-enter');
+              void el.offsetWidth;
+              el.classList.add('fade-slide-enter');
+            } else {
+              el.classList.add('hidden');
+            }
+          });
+
+          if (viewName === 'landing') {
+            this.switchTab(this.state.activeTab || 'seu-perfil');
+          } else {
+            this.setActiveNav(null);
+          }
+
+          const headerCta = document.getElementById('header-cta');
+          if (headerCta) {
+            if (viewName === 'landing') {
+              headerCta.classList.remove('hidden');
+              headerCta.classList.add('inline-flex');
+            } else {
+              headerCta.classList.remove('inline-flex');
+              headerCta.classList.add('hidden');
+            }
+          }
+
+          lucide.createIcons();
+        };
+
+        if (currentViewEl && targetViewEl && previousView !== viewName && !currentViewEl.classList.contains('hidden')) {
+          currentViewEl.classList.remove('fade-slide-enter');
+          currentViewEl.classList.add('fade-slide-exit');
+          setTimeout(showTargetView, 180);
         } else {
-          headerCta.classList.remove('sm:inline-flex');
-          headerCta.classList.add('sm:hidden');
+          showTargetView();
         }
 
-        window.scrollTo({ top: 0, behavior: 'smooth' });
+        if (shouldScrollTop) {
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
       },
 
       startQuiz() {
