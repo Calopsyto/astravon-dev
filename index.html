@@ -1,0 +1,1032 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>INVEST PROFILE — Descubra seu perfil de investidor</title>
+  <meta name="description" content="Avaliação educativa simples e rápida para entender sua relação com dinheiro, riscos e oportunidades." />
+  
+  <!-- Fonte Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              bg: '#FFFFFF',
+              ink: '#111111',
+              surface: '#F4F4F4',
+              muted: '#777777',
+              border: '#E5E5E5',
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    * {
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    body {
+      background-color: #FFFFFF;
+      color: #111111;
+      font-family: 'Inter', sans-serif;
+    }
+
+    /* Transições sutis e elegantes */
+    .fade-slide-enter {
+      animation: fadeSlideIn 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    @keyframes fadeSlideIn {
+      from {
+        opacity: 0;
+        transform: translateY(10px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    /* Estilo dos cards de opção */
+    .option-card {
+      transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .option-card:hover:not(.selected) {
+      background-color: #FAFAFA;
+      border-color: #B0B0B0;
+    }
+
+    .option-card.selected {
+      background-color: #111111;
+      color: #FFFFFF;
+      border-color: #111111;
+    }
+
+    .option-card.selected .option-index {
+      background-color: #FFFFFF;
+      color: #111111;
+      border-color: #FFFFFF;
+    }
+
+    /* Custom scrollbar minimalista */
+    ::-webkit-scrollbar {
+      width: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #FFFFFF;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #E5E5E5;
+      border-radius: 3px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #777777;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between selection:bg-[#111111] selection:text-white">
+
+  <!-- =====================================================================
+       CABEÇALHO MINIMALISTA
+  ====================================================================== -->
+  <header class="w-full border-b border-[#E5E5E5] bg-white/95 backdrop-blur-sm sticky top-0 z-30">
+    <div class="max-w-5xl mx-auto px-5 sm:px-8 h-16 sm:h-20 flex items-center justify-between">
+      <!-- Logotipo Tipográfico e Emblema Astravon Capital -->
+      <div class="flex items-center gap-3.5 sm:gap-4">
+        <button 
+          onclick="App.navigateTo('landing')" 
+          class="text-left focus:outline-none group flex items-center gap-2.5"
+          aria-label="Voltar para a página inicial do Invest Profile"
+        >
+          <span class="w-2.5 h-2.5 bg-[#111111] inline-block rounded-[2px] transition-transform duration-300 group-hover:rotate-45"></span>
+          <span class="font-semibold tracking-[0.14em] text-sm sm:text-base text-[#111111] uppercase">
+            INVEST PROFILE
+          </span>
+        </button>
+
+        <span class="h-5 w-[1px] bg-[#E5E5E5]" aria-hidden="true"></span>
+
+        <!-- Logo Astravon Capital (Versão Monocromática para Fundo Claro) -->
+        <div class="flex items-center gap-2 select-none" title="Astravon Capital">
+          <svg class="w-7 h-7 sm:w-8 sm:h-8 text-[#111111]" viewBox="0 0 120 95" fill="currentColor" aria-hidden="true">
+            <!-- Crina superior -->
+            <path d="M76 12C64 9 52 13 42 20C36 24 31 24 27 22C31 27 38 29 46 26C54 23 63 19 73 20L76 12Z"/>
+            <!-- Crina média -->
+            <path d="M68 25C55 24 43 29 33 36C27 40 22 40 18 38C23 44 31 45 40 41C48 37 57 32 66 32L68 25Z"/>
+            <!-- Crina inferior e pescoço -->
+            <path d="M60 38C47 39 35 45 25 53C19 58 14 64 11 71C19 63 30 59 42 61C54 63 66 70 76 80C71 68 62 59 50 55C40 52 32 53 26 56C35 49 47 45 59 44L60 38Z"/>
+            <!-- Cabeça, orelhas e focinho -->
+            <path d="M77 10L82 4L84 13L89 7L90 17C95 22 99 30 103 39C106 44 109 47 109 51C109 56 105 60 100 60C97 60 95 58 95 55C95 53 96 52 97 51C94 50 91 47 89 42C86 35 81 30 75 29C71 36 70 46 74 56C77 64 81 71 84 78C78 72 72 64 68 55C64 44 65 32 72 22L77 10ZM91 26C89 26 87 27 86 29C89 29 91 29 93 28C93 27 92 26 91 26ZM103 48C101 48 100 50 100 52C100 54 101 55 103 55C104 55 105 53 105 51C105 49 104 48 103 48Z"/>
+          </svg>
+          <div class="flex flex-col leading-none">
+            <span class="text-[11px] sm:text-xs font-semibold tracking-[0.16em] text-[#111111] uppercase">ASTRAVON</span>
+            <div class="flex items-center gap-1 mt-0.5">
+              <span class="h-[1px] w-2 bg-[#777777]"></span>
+              <span class="text-[7px] sm:text-[8px] font-medium tracking-[0.28em] text-[#777777] uppercase">CAPITAL</span>
+              <span class="h-[1px] w-2 bg-[#777777]"></span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Navegação Minimalista -->
+      <nav class="flex items-center gap-6">
+        <button 
+          onclick="App.toggleAboutModal(true)" 
+          class="text-xs sm:text-sm text-[#777777] hover:text-[#111111] transition-colors font-medium"
+        >
+          Sobre o teste
+        </button>
+        <button 
+          id="header-cta"
+          onclick="App.startQuiz()" 
+          class="hidden sm:inline-flex items-center gap-1.5 text-xs font-medium px-4 py-2 rounded-md border border-[#E5E5E5] text-[#111111] hover:border-[#111111] transition-colors"
+        >
+          Iniciar avaliação
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- =====================================================================
+       CONTEÚDO PRINCIPAL (VIEWS DINÂMICAS)
+  ====================================================================== -->
+  <main class="flex-grow flex flex-col justify-center">
+    
+    <!-- -------------------------------------------------------------------
+         ETAPA 1: PÁGINA INICIAL (LANDING PAGE)
+    -------------------------------------------------------------------- -->
+    <section id="view-landing" class="w-full max-w-4xl mx-auto px-5 sm:px-8 py-16 sm:py-24 fade-slide-enter">
+      <div class="max-w-2xl">
+        <p class="text-xs font-medium tracking-[0.16em] uppercase text-[#777777] mb-5">
+          AVALIAÇÃO COMPORTAMENTAL E FINANCEIRA
+        </p>
+
+        <h1 class="text-4xl sm:text-5xl md:text-6xl font-semibold tracking-[-0.03em] leading-[1.08] text-[#111111] mb-6">
+          Descubra seu perfil de investidor.
+        </h1>
+
+        <p class="text-base sm:text-lg text-[#777777] leading-relaxed font-normal mb-10 max-w-xl">
+          Entenda sua relação com dinheiro, riscos e oportunidades através de uma avaliação simples e rápida.
+        </p>
+
+        <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-4 mb-16">
+          <button 
+            onclick="App.startQuiz()" 
+            class="inline-flex items-center justify-center gap-3 bg-[#111111] text-white font-medium text-sm sm:text-base px-8 py-4 rounded-lg hover:bg-[#2A2A2A] active:scale-[0.99] transition-all"
+          >
+            <span>Descobrir meu perfil</span>
+            <i data-lucide="arrow-right" class="w-4 h-4"></i>
+          </button>
+
+          <button 
+            onclick="App.toggleAboutModal(true)" 
+            class="inline-flex items-center justify-center gap-2 bg-white text-[#111111] border border-[#E5E5E5] font-medium text-sm sm:text-base px-6 py-4 rounded-lg hover:border-[#111111] transition-colors"
+          >
+            <span>Como funciona</span>
+          </button>
+        </div>
+
+        <!-- Informações complementares em linha minimalista -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-6 pt-8 border-t border-[#E5E5E5]">
+          <div class="flex items-start gap-3">
+            <i data-lucide="check-circle-2" class="w-4 h-4 text-[#111111] mt-0.5 shrink-0"></i>
+            <div>
+              <p class="text-sm font-medium text-[#111111]">Questionário gratuito</p>
+              <p class="text-xs text-[#777777] mt-0.5">Acesso aberto e imediato</p>
+            </div>
+          </div>
+
+          <div class="flex items-start gap-3">
+            <i data-lucide="clock" class="w-4 h-4 text-[#111111] mt-0.5 shrink-0"></i>
+            <div>
+              <p class="text-sm font-medium text-[#111111]">Aproximadamente 3 min</p>
+              <p class="text-xs text-[#777777] mt-0.5">12 perguntas objetivas</p>
+            </div>
+          </div>
+
+          <div class="flex items-start gap-3">
+            <i data-lucide="sliders-horizontal" class="w-4 h-4 text-[#111111] mt-0.5 shrink-0"></i>
+            <div>
+              <p class="text-sm font-medium text-[#111111]">Resultado personalizado</p>
+              <p class="text-xs text-[#777777] mt-0.5">Análise clara do seu perfil</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- -------------------------------------------------------------------
+         ETAPA 2: QUESTIONÁRIO INTERATIVO
+    -------------------------------------------------------------------- -->
+    <section id="view-quiz" class="hidden w-full max-w-2xl mx-auto px-5 sm:px-8 py-8 sm:py-14">
+      <!-- Barra de Progresso e Numeração -->
+      <div class="mb-8 sm:mb-10">
+        <div class="flex items-center justify-between text-xs font-medium text-[#777777] mb-3">
+          <span id="quiz-step-label" class="tracking-wider uppercase text-[#111111]">Pergunta 01 de 12</span>
+          <span id="quiz-percentage">8%</span>
+        </div>
+        <div class="w-full h-1 bg-[#F4F4F4] rounded-full overflow-hidden">
+          <div 
+            id="quiz-progress-bar" 
+            class="h-full bg-[#111111] transition-all duration-300 ease-out rounded-full" 
+            style="width: 8.33%"
+          ></div>
+        </div>
+      </div>
+
+      <!-- Container Animado da Pergunta Atual -->
+      <div id="quiz-question-container" class="fade-slide-enter">
+        <h2 id="quiz-question-text" class="text-2xl sm:text-3xl font-semibold tracking-[-0.02em] leading-snug text-[#111111] mb-8">
+          <!-- Texto da pergunta injetado via JS -->
+        </h2>
+
+        <!-- Lista de Alternativas -->
+        <div id="quiz-options-list" class="space-y-3" role="radiogroup" aria-labelledby="quiz-question-text">
+          <!-- Cards clicáveis injetados via JS -->
+        </div>
+      </div>
+
+      <!-- Aviso de seleção obrigatória (caso tente avançar sem selecionar) -->
+      <p id="quiz-validation-msg" class="hidden text-xs font-medium text-[#111111] bg-[#F4F4F4] border border-[#E5E5E5] px-4 py-2.5 rounded-md mt-4 flex items-center gap-2">
+        <i data-lucide="info" class="w-3.5 h-3.5"></i>
+        <span>Selecione uma alternativa para continuar.</span>
+      </p>
+
+      <!-- Navegação do Questionário -->
+      <div class="mt-10 pt-6 border-t border-[#E5E5E5] flex items-center justify-between gap-4">
+        <button 
+          id="btn-prev"
+          onclick="App.prevQuestion()" 
+          class="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-lg border border-[#E5E5E5] text-sm font-medium text-[#111111] hover:border-[#111111] disabled:opacity-35 disabled:pointer-events-none transition-colors"
+        >
+          <i data-lucide="arrow-left" class="w-4 h-4"></i>
+          <span>Voltar</span>
+        </button>
+
+        <button 
+          id="btn-next"
+          onclick="App.nextQuestion()" 
+          class="inline-flex items-center justify-center gap-2 bg-[#111111] text-white px-7 py-3 rounded-lg text-sm font-medium hover:bg-[#2A2A2A] disabled:opacity-35 transition-all"
+        >
+          <span id="btn-next-label">Próxima</span>
+          <i data-lucide="arrow-right" class="w-4 h-4"></i>
+        </button>
+      </div>
+    </section>
+
+    <!-- -------------------------------------------------------------------
+         ETAPA 4: PÁGINA DE RESULTADO
+    -------------------------------------------------------------------- -->
+    <section id="view-result" class="hidden w-full max-w-4xl mx-auto px-5 sm:px-8 py-12 sm:py-16 fade-slide-enter">
+      <!-- Cabeçalho do Resultado -->
+      <div class="border-b border-[#E5E5E5] pb-8 mb-10">
+        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-md bg-[#F4F4F4] border border-[#E5E5E5] mb-5">
+          <span class="w-1.5 h-1.5 rounded-full bg-[#111111]"></span>
+          <span class="text-[11px] font-semibold tracking-[0.16em] uppercase text-[#111111]">
+            SEU RESULTADO
+          </span>
+        </div>
+
+        <h1 id="result-title" class="text-3xl sm:text-5xl font-semibold tracking-[-0.03em] text-[#111111] mb-4">
+          Seu perfil é Moderado.
+        </h1>
+
+        <p id="result-description" class="text-base sm:text-lg text-[#777777] leading-relaxed max-w-2xl">
+          <!-- Descrição personalizada -->
+        </p>
+      </div>
+
+      <!-- Bloco de Ênfase para Atendimento no WhatsApp -->
+      <div class="border border-[#111111] bg-white rounded-xl p-6 sm:p-8 mb-10">
+        <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6">
+          <div class="max-w-xl">
+            <p class="text-[11px] font-semibold tracking-[0.16em] uppercase text-[#777777] mb-2">
+              PRÓXIMO PASSO · ATENDIMENTO INDIVIDUAL
+            </p>
+            <h3 class="text-xl sm:text-2xl font-semibold tracking-[-0.02em] text-[#111111] mb-2.5">
+              Aprofunde seu diagnóstico com um especialista
+            </h3>
+            <p class="text-sm text-[#777777] leading-relaxed">
+              Converse diretamente pelo WhatsApp com a equipe da <strong class="text-[#111111] font-medium">Astravon Capital</strong>. Seu resultado já será enviado automaticamente na mensagem para agilizar o atendimento e tirar dúvidas sobre como estruturar seus objetivos financeiros.
+            </p>
+          </div>
+
+          <div class="flex flex-col sm:flex-row lg:flex-col items-stretch gap-3 shrink-0">
+            <a 
+              id="btn-whatsapp"
+              href="#"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="inline-flex items-center justify-center gap-3 bg-[#111111] text-white font-medium text-sm sm:text-base px-8 py-4 rounded-lg hover:bg-[#2A2A2A] active:scale-[0.99] transition-all text-center"
+            >
+              <span>Conversar pelo WhatsApp</span>
+              <i data-lucide="arrow-up-right" class="w-4 h-4"></i>
+            </a>
+            <span class="text-[11px] text-[#777777] text-center">
+              Mensagem preenchida automaticamente
+            </span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Grade de Características do Perfil -->
+      <div class="mb-10">
+        <h2 class="text-xs font-semibold tracking-[0.14em] uppercase text-[#777777] mb-5">
+          DIAGNÓSTICO DO SEU PERFIL
+        </h2>
+
+        <div id="result-traits-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <!-- Cards minimalistas injetados via JS -->
+        </div>
+      </div>
+
+      <!-- O que isso significa na prática -->
+      <div class="bg-[#F4F4F4] border border-[#E5E5E5] rounded-xl p-6 sm:p-8 mb-8">
+        <div class="flex items-start gap-3.5">
+          <i data-lucide="compass" class="w-5 h-5 text-[#111111] mt-0.5 shrink-0"></i>
+          <div>
+            <h3 class="text-base font-semibold text-[#111111] mb-2">
+              O que essa classificação significa na prática
+            </h3>
+            <p id="result-practical" class="text-sm sm:text-base text-[#777777] leading-relaxed">
+              <!-- Explicação prática -->
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Ações Secundárias (Refazer + Copiar) -->
+      <div class="border-t border-[#E5E5E5] pt-6 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-4">
+        <button 
+          onclick="App.restartQuiz()" 
+          class="inline-flex items-center justify-center gap-2 bg-white text-[#111111] border border-[#E5E5E5] font-medium text-sm px-5 py-3 rounded-lg hover:border-[#111111] transition-colors"
+        >
+          <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
+          <span>Refazer questionário</span>
+        </button>
+
+        <button 
+          onclick="App.copyResultSummary()"
+          id="btn-copy-summary"
+          class="inline-flex items-center justify-center gap-2 text-xs font-medium text-[#777777] hover:text-[#111111] py-2 transition-colors"
+        >
+          <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+          <span id="copy-label">Copiar resumo do resultado</span>
+        </button>
+      </div>
+
+    </section>
+
+  </main>
+
+  <!-- =====================================================================
+       RODAPÉ MINIMALISTA
+  ====================================================================== -->
+  <footer class="w-full border-t border-[#E5E5E5] py-8 bg-white">
+    <div class="max-w-5xl mx-auto px-5 sm:px-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-[#777777]">
+      <div class="flex items-center gap-3">
+        <svg class="w-6 h-6 text-[#111111]" viewBox="0 0 120 95" fill="currentColor" aria-hidden="true">
+          <path d="M76 12C64 9 52 13 42 20C36 24 31 24 27 22C31 27 38 29 46 26C54 23 63 19 73 20L76 12Z"/>
+          <path d="M68 25C55 24 43 29 33 36C27 40 22 40 18 38C23 44 31 45 40 41C48 37 57 32 66 32L68 25Z"/>
+          <path d="M60 38C47 39 35 45 25 53C19 58 14 64 11 71C19 63 30 59 42 61C54 63 66 70 76 80C71 68 62 59 50 55C40 52 32 53 26 56C35 49 47 45 59 44L60 38Z"/>
+          <path d="M77 10L82 4L84 13L89 7L90 17C95 22 99 30 103 39C106 44 109 47 109 51C109 56 105 60 100 60C97 60 95 58 95 55C95 53 96 52 97 51C94 50 91 47 89 42C86 35 81 30 75 29C71 36 70 46 74 56C77 64 81 71 84 78C78 72 72 64 68 55C64 44 65 32 72 22L77 10ZM91 26C89 26 87 27 86 29C89 29 91 29 93 28C93 27 92 26 91 26ZM103 48C101 48 100 50 100 52C100 54 101 55 103 55C104 55 105 53 105 51C105 49 104 48 103 48Z"/>
+        </svg>
+        <p>© <span id="current-year"></span> INVEST PROFILE · <span class="text-[#111111] font-medium">ASTRAVON CAPITAL</span></p>
+      </div>
+      <p>Avaliação profissional de perfil comportamental.</p>
+    </div>
+  </footer>
+
+  <!-- =====================================================================
+       MODAL "SOBRE O TESTE" (ACESSÍVEL E MINIMALISTA)
+  ====================================================================== -->
+  <div 
+    id="modal-about" 
+    class="hidden fixed inset-0 z-50 bg-black/40 backdrop-blur-[2px] flex items-center justify-center p-4"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="modal-about-title"
+  >
+    <div class="bg-white border border-[#E5E5E5] rounded-xl max-w-lg w-full p-6 sm:p-8 fade-slide-enter">
+      <div class="flex items-center justify-between pb-4 border-b border-[#E5E5E5] mb-5">
+        <h3 id="modal-about-title" class="text-lg font-semibold text-[#111111]">
+          Sobre o Invest Profile
+        </h3>
+        <button 
+          onclick="App.toggleAboutModal(false)" 
+          class="p-1.5 text-[#777777] hover:text-[#111111] rounded-md transition-colors"
+          aria-label="Fechar janela"
+        >
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <div class="space-y-4 text-sm text-[#777777] leading-relaxed">
+        <p>
+          O <strong class="text-[#111111] font-medium">Invest Profile</strong> é uma ferramenta de diagnóstico inicial criada para ajudar você a compreender como toma decisões financeiras, lida com incertezas e equilibra segurança e crescimento.
+        </p>
+        <p>
+          Ao longo de <strong class="text-[#111111] font-medium">12 perguntas objetivas</strong>, avaliamos quatro dimensões fundamentais: horizonte de tempo, tolerância a oscilações, experiência prévia e prioridade patrimonial.
+        </p>
+        <div class="bg-[#F4F4F4] border border-[#E5E5E5] rounded-lg p-4 text-xs text-[#777777]">
+          <strong class="text-[#111111] block mb-1">Finalidade e Transparência</strong>
+          O Invest Profile possui finalidade informativa e de orientação inicial. Os resultados ajudam a identificar características, objetivos e preferências individuais em relação ao planejamento financeiro, não constituindo recomendação personalizada de investimentos ou garantia de resultados.
+        </div>
+      </div>
+
+      <div class="mt-6 pt-4 border-t border-[#E5E5E5] flex justify-end gap-3">
+        <button 
+          onclick="App.toggleAboutModal(false)" 
+          class="px-4 py-2.5 text-xs font-medium text-[#777777] hover:text-[#111111]"
+        >
+          Fechar
+        </button>
+        <button 
+          onclick="App.toggleAboutModal(false); App.startQuiz();" 
+          class="bg-[#111111] text-white text-xs font-medium px-5 py-2.5 rounded-lg hover:bg-[#2A2A2A] transition-colors"
+        >
+          Iniciar questionário
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       ARQUITETURA MODULAR EM JAVASCRIPT (DADOS, PONTUAÇÃO, WHATSAPP E UI)
+  ====================================================================== -->
+  <script>
+    /**
+     * 1. CONFIGURAÇÃO CENTRALIZADA
+     * Número comercial configurável em um único local (formato DDI + DDD + Número).
+     */
+    const CONFIG = {
+      WHATSAPP_PHONE: "55", // Substituir pelo número comercial real
+      BRAND_NAME: "Invest Profile"
+    };
+
+    /**
+     * 2. BANCO DE PERGUNTAS E ALTERNATIVAS (12 Perguntas Estruturadas)
+     * Cada alternativa possui uma pontuação (1 a 4) e um peso (weight) para evitar
+     * que respostas isoladas distorçam o diagnóstico final.
+     */
+    const QUESTIONS = [
+      {
+        id: 1,
+        weight: 1.2,
+        question: "Qual é o seu principal objetivo ao investir o seu dinheiro?",
+        options: [
+          { label: "Preservar o valor que já conquistei, evitando qualquer perda.", score: 1 },
+          { label: "Proteger meu patrimônio e ter um crescimento gradual acima da inflação.", score: 2 },
+          { label: "Equilibrar segurança com oportunidades de multiplicar meu capital.", score: 3 },
+          { label: "Buscar o maior retorno possível no longo prazo, mesmo aceitando riscos.", score: 4 }
+        ]
+      },
+      {
+        id: 2,
+        weight: 1.5, // Alta relevância comportamental
+        question: "Como você reage diante de oscilações negativas temporárias nos seus investimentos?",
+        options: [
+          { label: "Fico muito desconfortável e prefiro resgatar o dinheiro imediatamente.", score: 1 },
+          { label: "Fico preocupado, mas aguardo um pouco antes de tomar qualquer decisão.", score: 2 },
+          { label: "Entendo que oscilações fazem parte e mantenho o plano original.", score: 3 },
+          { label: "Vejo as quedas como oportunidades para investir ainda mais.", score: 4 }
+        ]
+      },
+      {
+        id: 3,
+        weight: 1.3,
+        question: "Por quanto tempo você pretende manter a maior parte dos seus investimentos aplicados?",
+        options: [
+          { label: "Menos de 1 ano — posso precisar do dinheiro a qualquer momento.", score: 1 },
+          { label: "De 1 a 3 anos — tenho planos de curto a médio prazo.", score: 2 },
+          { label: "De 3 a 5 anos — estou construindo objetivos intermediários.", score: 3 },
+          { label: "Acima de 5 anos — meu foco é acumulação de patrimônio no longo prazo.", score: 4 }
+        ]
+      },
+      {
+        id: 4,
+        weight: 1.0,
+        question: "Qual é o seu nível atual de familiaridade com o mercado financeiro?",
+        options: [
+          { label: "Iniciante — conheço apenas poupança ou aplicações muito básicas.", score: 1 },
+          { label: "Básico — já ouvi falar de renda fixa, mas tenho pouca prática.", score: 2 },
+          { label: "Intermediário — entendo a diferença entre renda fixa e variável.", score: 3 },
+          { label: "Avançado — acompanho o mercado e já invisto em diferentes classes de ativos.", score: 4 }
+        ]
+      },
+      {
+        id: 5,
+        weight: 1.1,
+        question: "Como você costuma tomar decisões financeiras importantes?",
+        options: [
+          { label: "Escolho sempre o caminho mais seguro e conhecido, sem surpresas.", score: 1 },
+          { label: "Pesquiso bastante e só avanço quando tenho alta previsibilidade.", score: 2 },
+          { label: "Analiso os prós e contras e aceito riscos calculados.", score: 3 },
+          { label: "Decido com agilidade quando identifico um bom potencial de valorização.", score: 4 }
+        ]
+      },
+      {
+        id: 6,
+        weight: 1.4,
+        question: "Qual importância você atribui à segurança e previsibilidade do seu dinheiro?",
+        options: [
+          { label: "É minha prioridade absoluta; não abro mão de saber quanto vou receber.", score: 1 },
+          { label: "Muito importante, mas aceito pequenas variações por um ganho melhor.", score: 2 },
+          { label: "Importante para uma parte do dinheiro, enquanto outra pode buscar mais retorno.", score: 3 },
+          { label: "Prefiro abrir mão de previsibilidade em troca de maior potencial de crescimento.", score: 4 }
+        ]
+      },
+      {
+        id: 7,
+        weight: 1.3,
+        question: "Diante de uma oportunidade com alto potencial de retorno, mas também com risco de oscilação, o que você faria?",
+        options: [
+          { label: "Não investiria; prefiro não correr o risco de ver meu saldo diminuir.", score: 1 },
+          { label: "Investiria apenas uma parcela muito pequena para testar.", score: 2 },
+          { label: "Alocaria uma parte equilibrada do meu patrimônio após estudar o cenário.", score: 3 },
+          { label: "Investiria uma parcela relevante visando maximizar os resultados.", score: 4 }
+        ]
+      },
+      {
+        id: 8,
+        weight: 1.2,
+        question: "Entre duas alternativas de investimento, qual descreve melhor a sua preferência?",
+        options: [
+          { label: "Retorno estável e previsível todos os meses, mesmo que seja menor.", score: 1 },
+          { label: "Retorno majoritariamente estável com leve chance de ganho extra.", score: 2 },
+          { label: "Combinação equilibrada entre estabilidade e potencial de valorização.", score: 3 },
+          { label: "Grande potencial de valorização no longo prazo, mesmo com meses negativos.", score: 4 }
+        ]
+      },
+      {
+        id: 9,
+        weight: 1.1,
+        question: "Você já possui uma reserva de emergência separada para imprevistos do dia a dia?",
+        options: [
+          { label: "Ainda não possuo e estou começando a organizar minhas finanças agora.", score: 1 },
+          { label: "Estou construindo minha reserva aos poucos.", score: 2 },
+          { label: "Sim, tenho uma reserva formada e quero dar o próximo passo.", score: 3 },
+          { label: "Sim, minha reserva está completa e busco diversificar meus investimentos.", score: 4 }
+        ]
+      },
+      {
+        id: 10,
+        weight: 1.2,
+        question: "Se uma aplicação financeira apresentasse uma queda de 10% em um mês difícil do mercado, qual seria sua atitude?",
+        options: [
+          { label: "Resgataria tudo para evitar perdas maiores e não voltaria a investir nisso.", score: 1 },
+          { label: "Ficaria apreensivo e consideraria reduzir minha exposição assim que empatasse.", score: 2 },
+          { label: "Manteria a posição com tranquilidade, pois olho para o horizonte de anos.", score: 3 },
+          { label: "Aproveitaria o preço mais baixo para aportar mais recursos.", score: 4 }
+        ]
+      },
+      {
+        id: 11,
+        weight: 1.0,
+        question: "Qual porcentagem da sua renda mensal você consegue poupar ou investir com regularidade?",
+        options: [
+          { label: "Ainda não consigo poupar regularmente todos os meses.", score: 1 },
+          { label: "Até 10% da minha renda mensal.", score: 2 },
+          { label: "Entre 10% e 25% da minha renda mensal.", score: 3 },
+          { label: "Acima de 25% da minha renda mensal.", score: 4 }
+        ]
+      },
+      {
+        id: 12,
+        weight: 1.4,
+        question: "Em uma frase, como você definiria hoje a sua relação com riscos financeiros?",
+        options: [
+          { label: "Evito riscos ao máximo; tranquilidade vem sempre em primeiro lugar.", score: 1 },
+          { label: "Sou cauteloso e só aceito riscos mínimos e bem controlados.", score: 2 },
+          { label: "Sou equilibrado: busco segurança na base e crescimento no restante.", score: 3 },
+          { label: "Tenho alta tolerância ao risco e foco na construção de patrimônio no longo prazo.", score: 4 }
+        ]
+      }
+    ];
+
+    /**
+     * 3. CLASSIFICAÇÃO E CONTEÚDO DOS PERFIS
+     */
+    const PROFILES = {
+      CONSERVADOR: {
+        key: "CONSERVADOR",
+        name: "Conservador",
+        headline: "Seu perfil é Conservador.",
+        whatsappLabel: "PERFIL CONSERVADOR",
+        description: "Você valoriza a preservação do seu patrimônio, a previsibilidade dos retornos e a tranquilidade financeira. Prefere saber exatamente o que esperar das suas aplicações, evitando oscilações que possam comprometer sua segurança.",
+        traits: [
+          {
+            title: "Tolerância a riscos",
+            detail: "Baixa. Você prioriza a proteção do capital investido e evita exposições que possam gerar variações negativas no curto prazo.",
+            icon: "shield"
+          },
+          {
+            title: "Objetivos financeiros",
+            detail: "Preservação patrimonial, formação de reserva de segurança e metas de curto a médio prazo com alta previsibilidade.",
+            icon: "target"
+          },
+          {
+            title: "Comportamento diante de oscilações",
+            detail: "Busca estabilidade constante. Oscilações bruscas tendem a gerar desconforto, reforçando sua preferência por caminhos mais seguros.",
+            icon: "activity"
+          },
+          {
+            title: "Preferências e características",
+            detail: "Disciplina, cautela na tomada de decisão e preferência por alternativas com liquidez e regras claras de rendimento.",
+            icon: "layers"
+          }
+        ],
+        practicalMeaning: "Na prática, seu perfil indica que uma estrutura financeira sólida para você começa pela previsibilidade e liquidez. Antes de buscar retornos mais elevados, é essencial que você se sinta confortável e seguro com a estabilidade da base do seu patrimônio."
+      },
+      MODERADO: {
+        key: "MODERADO",
+        name: "Moderado",
+        headline: "Seu perfil é Moderado.",
+        whatsappLabel: "PERFIL MODERADO",
+        description: "Você busca equilíbrio entre segurança e crescimento patrimonial. Está disposto a aceitar oscilações pontuais e riscos controlados quando enxerga boas oportunidades de retorno no médio e longo prazo.",
+        traits: [
+          {
+            title: "Tolerância a riscos",
+            detail: "Equilibrada. Você aceita certo grau de incerteza desde que exista uma base segura protegendo a maior parte dos seus recursos.",
+            icon: "scale"
+          },
+          {
+            title: "Objetivos financeiros",
+            detail: "Crescimento real do patrimônio acima da inflação, combinando metas de médio prazo com construção de futuro.",
+            icon: "target"
+          },
+          {
+            title: "Comportamento diante de oscilações",
+            detail: "Avalia o cenário com racionalidade. Compreende que variações temporárias fazem parte do caminho, sem agir por impulso.",
+            icon: "activity"
+          },
+          {
+            title: "Preferências e características",
+            detail: "Diversificação inteligente, análise criteriosa de prós e contras e busca por eficiência sem abrir mão de controle.",
+            icon: "layers"
+          }
+        ],
+        practicalMeaning: "Na prática, seu perfil demonstra maturidade para combinar estabilidade e crescimento. Você não precisa escolher entre segurança absoluta ou risco elevado: sua estratégia tende a funcionar melhor quando equilibra proteção no curto prazo com oportunidades selecionadas no médio e longo prazo."
+      },
+      RADICAL: {
+        key: "RADICAL",
+        name: "Radical",
+        headline: "Seu perfil é Radical.",
+        whatsappLabel: "PERFIL RADICAL",
+        description: "Você possui alta tolerância a oscilações e enxerga o mercado com visão de longo prazo. Está disposto a assumir riscos maiores em busca de potencial superior de valorização e multiplicação patrimonial.",
+        traits: [
+          {
+            title: "Tolerância a riscos",
+            detail: "Elevada. Você compreende que volatilidade não é sinônimo de perda definitiva e aceita oscilações em troca de maior retorno potencial.",
+            icon: "trending-up"
+          },
+          {
+            title: "Objetivos financeiros",
+            detail: "Maximização do crescimento patrimonial no longo prazo, independência financeira e aproveitamento de ciclos de mercado.",
+            icon: "target"
+          },
+          {
+            title: "Comportamento diante de oscilações",
+            detail: "Mantém foco estratégico durante quedas e costuma enxergar momentos de baixa como janelas de oportunidade.",
+            icon: "activity"
+          },
+          {
+            title: "Preferências e características",
+            detail: "Visão de longo prazo, abertura para diversificação global e disposição para estudar estratégias mais dinâmicas.",
+            icon: "layers"
+          }
+        ],
+        practicalMeaning: "Na prática, seu perfil indica que você tem resiliência emocional e horizonte de tempo para atravessar ciclos de volatilidade. Ainda assim, manter uma reserva de liquidez bem definida garante que você nunca precise resgatar investimentos de longo prazo em momentos desfavoráveis."
+      }
+    };
+
+    /**
+     * 4. MOTOR DE PONTUAÇÃO E CLASSIFICAÇÃO
+     * Calcula a média ponderada normalizada (escala de 0 a 100) para classificar
+     * o investidor com precisão, evitando distorções por respostas isoladas.
+     */
+    const ScoringEngine = {
+      calculateProfile(answersMap) {
+        let weightedSum = 0;
+        let minPossibleWeighted = 0;
+        let maxPossibleWeighted = 0;
+
+        QUESTIONS.forEach((q) => {
+          const selectedScore = answersMap[q.id];
+          if (typeof selectedScore === 'number') {
+            weightedSum += selectedScore * q.weight;
+            minPossibleWeighted += 1 * q.weight;
+            maxPossibleWeighted += 4 * q.weight;
+          }
+        });
+
+        // Normaliza para índice de 0 a 100
+        const normalizedIndex = ((weightedSum - minPossibleWeighted) / (maxPossibleWeighted - minPossibleWeighted)) * 100;
+
+        if (normalizedIndex <= 36) {
+          return PROFILES.CONSERVADOR;
+        } else if (normalizedIndex <= 68) {
+          return PROFILES.MODERADO;
+        } else {
+          return PROFILES.RADICAL;
+        }
+      }
+    };
+
+    /**
+     * 5. GERADOR DE MENSAGEM E LINK DO WHATSAPP
+     */
+    const WhatsAppService = {
+      buildLink(profile) {
+        const message = [
+          `Olá! Acabei de realizar o teste de perfil de investidor no ${CONFIG.BRAND_NAME}.`,
+          `Meu resultado foi: ${profile.whatsappLabel}.`,
+          `Gostaria de conhecer melhor as características do meu perfil e receber mais informações.`
+        ].join("\n");
+
+        const encodedMessage = encodeURIComponent(message);
+        return `https://wa.me/${CONFIG.WHATSAPP_PHONE}?text=${encodedMessage}`;
+      }
+    };
+
+    /**
+     * 6. CONTROLADOR DA APLICAÇÃO E ESTADO
+     */
+    const App = {
+      state: {
+        currentView: 'landing', // 'landing' | 'quiz' | 'result'
+        currentQuestionIndex: 0,
+        answers: {}, // { [questionId]: score }
+        identifiedProfile: null
+      },
+
+      init() {
+        document.getElementById('current-year').textContent = new Date().getFullYear();
+        lucide.createIcons();
+
+        // Suporte a tecla ESC para fechar o modal
+        document.addEventListener('keydown', (e) => {
+          if (e.key === 'Escape') {
+            this.toggleAboutModal(false);
+          }
+        });
+      },
+
+      navigateTo(viewName) {
+        this.state.currentView = viewName;
+
+        const views = ['landing', 'quiz', 'result'];
+        views.forEach((v) => {
+          const el = document.getElementById(`view-${v}`);
+          if (v === viewName) {
+            el.classList.remove('hidden');
+            // Reinicia animação suave
+            el.classList.remove('fade-slide-enter');
+            void el.offsetWidth;
+            el.classList.add('fade-slide-enter');
+          } else {
+            el.classList.add('hidden');
+          }
+        });
+
+        // Ajusta CTA do cabeçalho conforme a tela
+        const headerCta = document.getElementById('header-cta');
+        if (viewName === 'landing') {
+          headerCta.classList.remove('sm:hidden');
+          headerCta.classList.add('sm:inline-flex');
+        } else {
+          headerCta.classList.remove('sm:inline-flex');
+          headerCta.classList.add('sm:hidden');
+        }
+
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      },
+
+      startQuiz() {
+        this.state.currentQuestionIndex = 0;
+        this.renderQuestion();
+        this.navigateTo('quiz');
+      },
+
+      restartQuiz() {
+        this.state.answers = {};
+        this.state.currentQuestionIndex = 0;
+        this.state.identifiedProfile = null;
+        this.renderQuestion();
+        this.navigateTo('quiz');
+      },
+
+      renderQuestion() {
+        const index = this.state.currentQuestionIndex;
+        const total = QUESTIONS.length;
+        const currentQ = QUESTIONS[index];
+        const selectedScore = this.state.answers[currentQ.id];
+
+        // Atualiza barra de progresso e numeração
+        const formattedCurrent = String(index + 1).padStart(2, '0');
+        const formattedTotal = String(total).padStart(2, '0');
+        const percentage = Math.round(((index + 1) / total) * 100);
+
+        document.getElementById('quiz-step-label').textContent = `Pergunta ${formattedCurrent} de ${formattedTotal}`;
+        document.getElementById('quiz-percentage').textContent = `${percentage}%`;
+        document.getElementById('quiz-progress-bar').style.width = `${percentage}%`;
+
+        // Anima entrada do bloco da pergunta
+        const qContainer = document.getElementById('quiz-question-container');
+        qContainer.classList.remove('fade-slide-enter');
+        void qContainer.offsetWidth;
+        qContainer.classList.add('fade-slide-enter');
+
+        // Atualiza título da pergunta
+        document.getElementById('quiz-question-text').textContent = currentQ.question;
+
+        // Oculta aviso de validação
+        document.getElementById('quiz-validation-msg').classList.add('hidden');
+
+        // Renderiza alternativas em cards clicáveis
+        const optionsList = document.getElementById('quiz-options-list');
+        optionsList.innerHTML = '';
+
+        const letters = ['A', 'B', 'C', 'D'];
+
+        currentQ.options.forEach((opt, optIndex) => {
+          const isSelected = selectedScore === opt.score;
+          const button = document.createElement('button');
+          button.type = 'button';
+          button.setAttribute('role', 'radio');
+          button.setAttribute('aria-checked', isSelected ? 'true' : 'false');
+          button.className = `option-card w-full text-left p-4 sm:p-5 rounded-xl border border-[#E5E5E5] bg-white flex items-start gap-4 focus:outline-none focus:ring-2 focus:ring-[#111111]/20 ${isSelected ? 'selected' : ''}`;
+
+          button.onclick = () => this.selectOption(currentQ.id, opt.score);
+
+          button.innerHTML = `
+            <span class="option-index w-7 h-7 rounded-md border border-[#E5E5E5] text-xs font-semibold flex items-center justify-center shrink-0 mt-0.5 transition-colors">
+              ${letters[optIndex]}
+            </span>
+            <span class="text-sm sm:text-base font-normal leading-relaxed">
+              ${opt.label}
+            </span>
+          `;
+
+          optionsList.appendChild(button);
+        });
+
+        // Estado dos botões Voltar e Avançar
+        const btnPrev = document.getElementById('btn-prev');
+        btnPrev.disabled = index === 0;
+
+        const btnNextLabel = document.getElementById('btn-next-label');
+        btnNextLabel.textContent = index === total - 1 ? 'Ver resultado' : 'Próxima';
+      },
+
+      selectOption(questionId, score) {
+        this.state.answers[questionId] = score;
+        document.getElementById('quiz-validation-msg').classList.add('hidden');
+        this.renderQuestion();
+      },
+
+      prevQuestion() {
+        if (this.state.currentQuestionIndex > 0) {
+          this.state.currentQuestionIndex--;
+          this.renderQuestion();
+        }
+      },
+
+      nextQuestion() {
+        const currentQ = QUESTIONS[this.state.currentQuestionIndex];
+        const hasAnswer = typeof this.state.answers[currentQ.id] === 'number';
+
+        // Tratamento de resposta incompleta
+        if (!hasAnswer) {
+          const msg = document.getElementById('quiz-validation-msg');
+          msg.classList.remove('hidden');
+          lucide.createIcons();
+          return;
+        }
+
+        if (this.state.currentQuestionIndex < QUESTIONS.length - 1) {
+          this.state.currentQuestionIndex++;
+          this.renderQuestion();
+        } else {
+          this.finishQuiz();
+        }
+      },
+
+      finishQuiz() {
+        // Garante que todas as perguntas foram respondidas
+        const firstUnansweredIndex = QUESTIONS.findIndex(
+          (q) => typeof this.state.answers[q.id] !== 'number'
+        );
+
+        if (firstUnansweredIndex !== -1) {
+          this.state.currentQuestionIndex = firstUnansweredIndex;
+          this.renderQuestion();
+          document.getElementById('quiz-validation-msg').classList.remove('hidden');
+          return;
+        }
+
+        const profile = ScoringEngine.calculateProfile(this.state.answers);
+        this.state.identifiedProfile = profile;
+        this.renderResult(profile);
+        this.navigateTo('result');
+      },
+
+      renderResult(profile) {
+        document.getElementById('result-title').textContent = profile.headline;
+        document.getElementById('result-description').textContent = profile.description;
+        document.getElementById('result-practical').textContent = profile.practicalMeaning;
+
+        // Renderiza os cards de características
+        const traitsGrid = document.getElementById('result-traits-grid');
+        traitsGrid.innerHTML = '';
+
+        profile.traits.forEach((trait) => {
+          const card = document.createElement('div');
+          card.className = 'p-6 rounded-xl border border-[#E5E5E5] bg-white flex flex-col justify-between';
+          card.innerHTML = `
+            <div>
+              <div class="flex items-center gap-2.5 mb-3">
+                <i data-lucide="${trait.icon}" class="w-4 h-4 text-[#111111]"></i>
+                <h3 class="text-sm font-semibold text-[#111111]">${trait.title}</h3>
+              </div>
+              <p class="text-sm text-[#777777] leading-relaxed">
+                ${trait.detail}
+              </p>
+            </div>
+          `;
+          traitsGrid.appendChild(card);
+        });
+
+        // Configura link dinâmico do WhatsApp
+        const whatsappBtn = document.getElementById('btn-whatsapp');
+        whatsappBtn.href = WhatsAppService.buildLink(profile);
+
+        // Reseta texto do botão de copiar
+        document.getElementById('copy-label').textContent = 'Copiar resumo do resultado';
+
+        lucide.createIcons();
+      },
+
+      copyResultSummary() {
+        const profile = this.state.identifiedProfile;
+        if (!profile) return;
+
+        const text = `Resultado ${CONFIG.BRAND_NAME}: ${profile.whatsappLabel}\n${profile.description}`;
+        const textarea = document.createElement('textarea');
+        textarea.value = text;
+        textarea.style.position = 'fixed';
+        textarea.style.opacity = '0';
+        document.body.appendChild(textarea);
+        textarea.select();
+
+        try {
+          document.execCommand('copy');
+          const label = document.getElementById('copy-label');
+          label.textContent = 'Resumo copiado';
+          setTimeout(() => {
+            label.textContent = 'Copiar resumo do resultado';
+          }, 2500);
+        } catch (err) {
+          // Falha silenciosa caso bloqueado pelo navegador
+        } finally {
+          document.body.removeChild(textarea);
+        }
+      },
+
+      toggleAboutModal(show) {
+        const modal = document.getElementById('modal-about');
+        if (show) {
+          modal.classList.remove('hidden');
+          lucide.createIcons();
+        } else {
+          modal.classList.add('hidden');
+        }
+      }
+    };
+
+    // Inicializa aplicação quando o DOM estiver pronto
+    window.addEventListener('DOMContentLoaded', () => App.init());
+  </script>
+</body>
+</html>
